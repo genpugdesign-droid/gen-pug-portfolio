@@ -91,7 +91,7 @@ const PERMS = ['View payments', 'Create payments', 'Approve payments'];
 const POINTER = '<svg class="ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11-7 1-4 7z"/></svg>';
 const ROLES = [['Viewer', 1], ['Creator', 2], ['Approver', 3]];
 const SCENE = {
-  mg: () => `<video muted loop playsinline autoplay poster="assets/magi-preview.jpg" src="assets/magi-preview.mp4"></video><img class="logo" src="assets/magi-white.svg" alt="Magi">`,
+  mg: () => `<video muted loop playsinline autoplay poster="assets/hypercut.jpg" src="assets/hypercut.mp4"></video><img class="logo" src="assets/magi-white.svg" alt="Magi">`,
   jw: () => `<div class="slab"></div>${['Invoices', 'Payments Center', 'Employee page'].map((t, i) => `<div class="paper p${i}"><b>${t}</b><i></i><i></i></div>`).join('')}
     <div class="one"><h3>Payments</h3>${PAY.map(([a, b]) => `<div class="row"><span>${a}</span><em>${b}</em><b class="ok">Approve</b></div>`).join('')}</div>${POINTER}`,
   pa: () => `<svg class="note" viewBox="0 0 400 400" aria-hidden="true">${guilloche()}</svg><div class="badge"><div class="roles">${ROLES.map(([n]) => `<b>${n}</b>`).join('')}</div>${PERMS.map(p => `<div class="perm"><span>${p}</span><i class="sw"></i></div>`).join('')}</div>${POINTER}`,
