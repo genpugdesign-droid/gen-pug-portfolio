@@ -300,7 +300,7 @@ if ($('#bits')) {
 }
 
 /* ---------- notes: public through the notes sheet (NOTES_URL), shared inside a connected preview, this browser only otherwise ---------- */
-const NOTES_URL = ''; // the web app address of tools/notes-receiver.gs. Empty: notes stay in the visitor's own browser, and the page says so
+const NOTES_URL = 'https://script.google.com/macros/s/AKfycbwY3MIMVzhpQawExRO5YE4WEpMqiE4IK-zHBDyVtbLJSs9SDm-DYfTTPrmmZZ7D5NLrsA/exec'; // the web app address of tools/notes-receiver.gs. Empty: notes stay in the visitor's own browser, and the page says so
 const Notes = (() => {
   const KEY = 'genpug.notes', subs = []; let list = [], db = null, mode = 'wait';
   const tell = () => subs.forEach(f => f(list, mode)), tidy = l => l.filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -308,7 +308,7 @@ const Notes = (() => {
   const goLocal = () => { if (mode !== 'shared') { mode = 'local'; list = tidy(local()); tell(); } };
   const pull = async () => { const r = await (await fetch(NOTES_URL)).json(), had = new Set(r.notes.map(n => n.id)), mine = local().filter(n => n.sent && !had.has(n.id)); mode = 'public'; list = tidy([...r.notes, ...mine.map(n => ({ ...n, waiting: true }))]); tell(); };
   const boot = async () => {
-    if (NOTES_URL && !window.claude?.use) { try { await pull(); } catch { mode = 'down'; list = []; tell(); } return; }
+    if (NOTES_URL && !window.claude?.use) { if (location.protocol === 'file:') return; /* the site build: never save visitors' notes into the page itself */ try { await pull(); } catch { mode = 'down'; list = []; tell(); } return; }
     if (!window.claude?.use) return goLocal();
     const timer = setTimeout(goLocal, 10000);
     try {
@@ -319,7 +319,7 @@ const Notes = (() => {
   const add = async n => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     if (mode === 'shared') return db.doc('notes/' + id).set(n);
-    if (mode === 'public') { const r = await (await fetch(NOTES_URL, { method: 'POST', body: JSON.stringify({ ...n, id }) })).json(); if (!r.ok) throw Error(r.why || ''); keep([...local(), { ...n, id, sent: true }]); list = tidy([{ ...n, id, waiting: !r.shown }, ...list]); return tell(); }
+    if (mode === 'public') { const r = await (await fetch(NOTES_URL, { method: 'POST', body: JSON.stringify({ ...n, id }) })).json(); if (!r.ok) throw Error(r.why || ''); if (!r.shown) keep([...local(), { ...n, id, sent: true }]); list = tidy([{ ...n, id, waiting: !r.shown }, ...list]); return tell(); }
     const next = [...local(), { ...n, id }]; keep(next); list = tidy(next); tell();
   };
   return { on: f => { subs.push(f); f(list, mode); }, add, boot };
@@ -431,10 +431,10 @@ if ($('#city')) {
     state.textContent = { local: 'For now, your note is saved only in this browser.', shared: 'Anyone who can open this page can read your note.', public: 'Public. Anyone who visits can read it.', down: "The notes didn't load. Refresh to try again." }[mode] || 'Connecting.';
   }
   $('#note-form').onsubmit = async e => {
-    e.preventDefault(); const t = text.value.trim(); if (!t || send.disabled || $('#note-web').value) return; send.disabled = true;
+    e.preventDefault(); const t = text.value.trim(); if (!t || send.disabled || $('#note-web').value) return; send.disabled = true; send.textContent = 'Posting…';
     try { await Notes.add({ text: t, name: name.value.trim(), at: Date.now() }); store.set('draft.note', ''); text.value = ''; form(); pins.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); $('article', pins)?.classList.add('new'); }
     catch (err) { form(); state.className = 'state bad'; state.textContent = err.message === 'link' ? 'Notes can\'t include links. Yours is still here to edit.' : "That didn't stick. Your note is still here, so try again in a minute."; }
-    send.disabled = mode === 'wait' || mode === 'down';
+    send.textContent = 'Stick it up'; send.disabled = mode === 'wait' || mode === 'down';
   };
   Notes.on((l, m) => { const changed = m !== mode; notes = l; mode = m; list(); if (changed) form(); });
   choose(cur); Notes.boot();
