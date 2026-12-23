@@ -69,7 +69,7 @@ const SIDE = [{ id: 'haddad', side: true, name: 'Haddad Brands', status: 'Produc
   problem: 'The flashers, tags and labels on kids clothing have to look right on the shelf, print correctly in another country and read correctly in two languages. Nothing can be left for the printer to guess.',
   did: ["Detailed and revised the mechanicals for the Levi's Boys belt loop flasher", 'Worked with the Haddad Brands Canada team so the English and French copy met the French-language rules in Quebec', 'Drew all 16 feature strips at both sizes', 'Set the paper, ink, foil and dieline specs'],
   now: 'One mechanical covers two sizes, two languages and sixteen feature combinations.',
-  art: [['assets/hd-flasher-2t7x-front.webp', '2T to 7X, front', 87.2], ['assets/hd-flasher-820-front.webp', '8 to 20, front', 100], ['assets/hd-flasher-820-rear.webp', '8 to 20, rear', 100]] }];
+  cover: ['assets/polo-pack.webp', 'Polo Ralph Lauren boyshort two-pack in three colorways'] }];
 const ALL = [...PROJECTS, ...SIDE];
 
 /* ---------- animated scenes, shared by thumbnails, project pages and the sandbox ---------- */
@@ -180,6 +180,7 @@ const BLOCK = {
   two: (a, x, b, y) => el('div', { className: 'pairs' }, ...[[a, x], [b, y]].map(([h, l]) => el('div', {}, el('h3', { textContent: h }), el('ul', {}, ...l.map(t => el('li', { textContent: t })))))),
   choice: (no, yes) => el('div', { className: 'choice' }, ...[no, yes].map(([k, h, t, src], i) => { const d = el('div', { className: i ? 'yes' : 'no' }, el('small', { textContent: k }), el('h3', { textContent: h }), el('p', { textContent: t })); if (src) d.append(el('img', { src, alt: `${k}: ${h}` })); return d; })),
   // kind is 'phone' or 'laptop' for a mockup, or 'small' / 'mid' for a plain picture. ratio is the screen's width over height; part is [start, end] seconds to loop
+  art: l => el('div', { className: 'art' }, ...l.map(([src, t, h]) => { const f = el('figure', {}, el('img', { src, alt: t }), el('figcaption', { textContent: t })); f.style.setProperty('--h', h); return f; })),
   fig: (src, cap, kind = '', ratio, part) => {
     const film = isFilm(src), m = film ? el('video', { src, muted: true, loop: !part, playsInline: true, preload: 'metadata', controls: calm }) : el('img', { src, alt: cap }), dev = kind === 'phone' || kind === 'laptop';
     if (film) m.setAttribute('aria-label', cap);
@@ -249,7 +250,7 @@ function gate(box, p) {
 function project(p) {
   const v = $('#v-project'), i = PROJECTS.indexOf(p), next = PROJECTS[(i + 1) % PROJECTS.length], up = p.side ? ['sandbox', '← Sandbox'] : ['work', '← Work'];
   const h = el('h1', {}, p.name + ' '); h.append(el('span', { textContent: '/ ' + p.status }));
-  const hero = p.art ? el('div', { className: 'art' }, ...p.art.map(([src, t, h]) => { const f = el('figure', {}, el('img', { src, alt: `${p.name}: ${t}` }), el('figcaption', { textContent: t })); f.style.setProperty('--h', h); return f; })) : p.film ? BLOCK.film(...p.film) : el('div', { className: 'hero wide is-' + p.scene }, stage(p.scene));
+  const hero = p.cover ? el('div', { className: 'hero wide cover' }, el('img', { src: p.cover[0], alt: p.cover[1] })) : p.film ? BLOCK.film(...p.film) : el('div', { className: 'hero wide is-' + p.scene }, stage(p.scene));
   const pair = (a, b) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }));
   const sect = (t, body) => el('div', {}, el('h2', { textContent: t }), body);
   const kids = [el('a', { className: 'back', href: to(up[0]), textContent: up[1] }), h, el('p', { className: 'tag', textContent: p.line }), hero,
@@ -274,11 +275,11 @@ if ($('#bits')) {
     ['grips.webp', 'Get your grips, control the chaos', 'Kano Martial Arts', ['Art direction'], 'A poster for the dojo.', KANO],
     ['crew-vintage-2.webp', 'Vintage crewneck', 'Magi Vision', ['Apparel'], 'The back print: the pentacle from the logo, lit like a scan.', ['See the set', to('seiryoku-zenyo-labs')]],
     ['zip-hoodie-1.webp', 'Zip-up hoodie', 'Magi Vision', ['Apparel'], 'The Magi wordmark, caught mid-motion, across a vintage black zip-up.', ['See the set', to('seiryoku-zenyo-labs')]],
-    ['haddad-1.webp', 'Belt loop flasher, mechanical', "Haddad Brands, Levi's Boys SP26", ['Packaging'], 'Structural packaging and the production file behind it, with bilingual compliance for Canada.', HADDAD],
+    ['polo-pack.webp', 'Boyshort two-pack', 'Haddad Brands, Polo Ralph Lauren', ['Packaging'], 'A window carton in English and French, in three colorways. This mockup is rendered from the flat artwork.', HADDAD],
     ['goldkey.webp', 'Good Omens', 'Personal work', ['Drawing'], 'Drawing came first and still feeds the rest of the work. This one won a Scholastic Gold Key and was shown at the Met.', ['@genpugdesign on Instagram', 'https://www.instagram.com/genpugdesign']],
     ['mushin.mp4', 'Try Jiu Jitsu', 'Mushin Jiu Jitsu', ['Motion', 'Art direction'], 'Motion design and art direction for a promotional film.'],
     ['kano-kids.webp', 'Kano Kids is back', 'Kano Martial Arts', ['Art direction'], 'A poster announcing the return of the kids judo classes.', KANO],
-    ['haddad-2.webp', 'Belt loop flasher, size layouts', "Haddad Brands, Levi's Boys SP26", ['Packaging'], 'The same package laid out across its sizes.', HADDAD],
+    ['polo-close.webp', 'Boyshort two-pack, up close', 'Haddad Brands, Polo Ralph Lauren', ['Packaging'], 'The window shows the waistband, so the product does the selling. This mockup is rendered from the flat artwork.', HADDAD],
     ['kano-sign.webp', 'Storefront window', 'Kano Martial Arts', ['Art direction'], 'The lettering on the dojo window.', KANO],
   ];
   const media = (f, alt, big) => { const m = isFilm(f) ? el('video', { src: 'assets/' + f, muted: true, loop: true, playsInline: true, controls: big, preload: 'metadata' }) : el('img', { src: 'assets/' + f, alt }); if (isFilm(f)) m.setAttribute('aria-label', alt); return m; };
@@ -327,13 +328,13 @@ const Notes = (() => {
 /* ---------- the map ---------- */
 if ($('#city')) {
   const SPOTS = [
-    { id: 'rockaway', x: 1010, y: 1382, n: 'Rockaway Beach', act: 'Surfing', about: 'Surfing is mostly paddling, waiting and getting salt water up your nose. Then you catch one good wave and you\'re grinning like an idiot for the rest of the day.', ask: 'Surf stories, wipeouts, favorite breaks', dx: -34, dy: -62, a: 'end' },
-    { id: 'bryant', x: 365, y: 531, n: 'Bryant Park', act: 'Ice skating', about: 'Skating with the whole city lit up above you. It\'s cold, it\'s packed, somebody is always hugging the wall, and I love it every time.', ask: 'Rink memories, hot chocolate tips', dx: 42, dy: -48 },
-    { id: 'chelsea', x: 268, y: 562, n: 'Chelsea Piers', act: 'Ice skating', about: 'I could go in circles here for hours. There\'s this sound the blade makes when you really lean into a turn, and it never gets old.', ask: 'Skating tips, falls, anything on ice', dx: -44, dy: -40, a: 'end' },
-    { id: 'laguardia', x: 549, y: 580, n: 'LaGuardia CC', act: 'Anatomy and Physiology', about: 'I took Anatomy and Physiology here and got a little obsessed. You\'re born with 33 vertebrae and some of them fuse together as you grow up. I still think about that on the mat.', ask: 'Weird body facts welcome', dx: 54, dy: 22 },
-    { id: 'kano', x: 330, y: 568, n: 'Kano Martial Arts', act: 'Judo and BJJ', about: 'Judo is a very polite argument over who gets to stay standing. You get thrown, you laugh, you fix your belt and you go again.', ask: 'Favorite throws, gym stories, hellos from the mat', dx: -46, dy: 78, a: 'end' },
-    { id: 'usta', x: 891, y: 551, n: 'Billie Jean King Tennis Center', tag: 'Billie Jean King', act: 'Tennis', about: 'I was a ball person here. You crouch at the net, you read the point, you sprint, and nobody notices you if you did it right. Tennis is also one of the few sports where women and men are paid close to equally, and the woman this place is named after is a big part of why.', ask: 'Best match you ever saw, ball person stories', dx: 46, dy: -50 },
-    { id: 'krystek', x: 911, y: 929, n: 'Krystek', act: 'Judo and BJJ', about: 'This is where I go to get squashed by people I really like. Somehow I always leave in a better mood than I came in.', ask: 'Rolling stories, shout-outs to training partners', dx: 50, dy: -44 },
+    { id: 'rockaway', x: 1010, y: 1382, n: 'Rockaway Beach', act: 'Surfing', dx: -34, dy: -62, a: 'end' },
+    { id: 'bryant', x: 365, y: 531, n: 'Bryant Park', act: 'Ice skating', dx: 42, dy: -48 },
+    { id: 'chelsea', x: 268, y: 562, n: 'Chelsea Piers', act: 'Ice skating', dx: -44, dy: -40, a: 'end' },
+    { id: 'laguardia', x: 549, y: 580, n: 'LaGuardia CC', act: 'Anatomy and Physiology', dx: 54, dy: 22 },
+    { id: 'kano', x: 330, y: 568, n: 'Kano Martial Arts', act: 'Judo and BJJ', dx: -46, dy: 78, a: 'end' },
+    { id: 'usta', x: 891, y: 551, n: 'Billie Jean King Tennis Center', tag: 'Billie Jean King', act: 'Tennis', dx: 46, dy: -50 },
+    { id: 'krystek', x: 911, y: 929, n: 'Krystek', act: 'Judo and BJJ', dx: 50, dy: -44 },
   ];
   // where each place is, its own site, and its history, one fact at a time: [title, what to know, [[link name, url], …]]
   const MORE = {
@@ -362,27 +363,44 @@ if ($('#city')) {
       ['How judo turned into jiu jitsu', 'Mitsuyo Maeda left Japan, took on challengers across the world and settled in Brazil. The Gracie family built their art from what he brought. Historians still argue about who taught whom.', [['Maeda at Japan\'s National Diet Library', 'https://www.ndl.go.jp/brasil/e/column/kodekoma.html'], ['The Gracie Barra version', 'https://graciebarra.com/news/the-origins-of-jiu-jitsu-the-history-behind-the-art/']]],
       ['Curious about your first class?', 'Wear something you can move in, tap early, and ask questions. Everyone was new once.', [['Classes at Krystek', 'https://www.krystekjudo.com/']]]] },
   };
-  const svg = $('#city'), NS = 'http://www.w3.org/2000/svg', heat = {}, marks = {}; let cur = SPOTS[4], notes = [], mode = 'wait', fact = 0, all = false, zoomed = false, box = null, raf = 0;
+  const svg = $('#city'), NS = 'http://www.w3.org/2000/svg', heat = {}, marks = {}; let cur = SPOTS[4], notes = [], mode = 'wait', fact = 0, box = null, raf = 0;
   const trip = a => a.map((s, i) => { if (!i) return `M${s.x} ${s.y}`; const p = a[i - 1], dx = s.x - p.x, dy = s.y - p.y; return `Q${(p.x + s.x) / 2 + dy * .16} ${(p.y + s.y) / 2 - dx * .16} ${s.x} ${s.y}`; }).join(''); // one dotted line through every stop
-  svg.innerHTML = `<defs>${['h1', 'h2'].map((h, i) => `<radialGradient id="${h}"><stop offset="0" stop-color="${i ? '#ff2e7e' : '#1f6bff'}" stop-opacity=".95"/><stop offset=".3" stop-color="${i ? '#ff6fa6' : '#3f86ff'}" stop-opacity=".55"/><stop offset=".62" stop-color="${i ? '#ff9ac1' : '#7fb0ff'}" stop-opacity=".26"/><stop offset="1" stop-color="#2a7bff" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+  svg.innerHTML = `<defs>${['h1'].map((h, i) => `<radialGradient id="${h}"><stop offset="0" stop-color="${i ? '#ff2e7e' : '#1f6bff'}" stop-opacity=".95"/><stop offset=".3" stop-color="${i ? '#ff6fa6' : '#3f86ff'}" stop-opacity=".55"/><stop offset=".62" stop-color="${i ? '#ff9ac1' : '#7fb0ff'}" stop-opacity=".26"/><stop offset="1" stop-color="#2a7bff" stop-opacity="0"/></radialGradient>`).join('')}</defs>
     ${Object.values(CITY.land).map(d => `<path class="land" d="${d}"/>`).join('')}<path class="sub" d="${CITY.sub}"/><path class="train" d="${CITY.sub}"/><path class="way" d="${trip(['chelsea', 'kano', 'bryant', 'laguardia', 'usta', 'krystek', 'rockaway'].map(i => SPOTS.find(s => s.id === i)))}"/><g id="heat"></g><g id="pts"></g>`;
   for (const s of SPOTS) {
-    const h = document.createElementNS(NS, 'g'); h.innerHTML = `<circle cx="${s.x}" cy="${s.y}" fill="url(#h1)"/><circle cx="${s.x}" cy="${s.y}" fill="url(#h2)"/>`; $('#heat', svg).append(h); heat[s.id] = h;
+    const h = document.createElementNS(NS, 'g'); h.innerHTML = `<circle cx="${s.x}" cy="${s.y}" r="100" fill="url(#h1)"/>`; $('#heat', svg).append(h); heat[s.id] = h;
     const p = document.createElementNS(NS, 'g'); p.setAttribute('class', 'pt'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.setAttribute('aria-label', `${s.n}, ${s.act}`);
     const e = s.a === 'end';
     p.innerHTML = `<line class="lead" x2="${s.dx}" y2="${s.dy}"/><circle r="22" fill="transparent"/><circle class="halo" r="9"/><circle class="dot" r="3.5"/><text x="${s.dx + (e ? -6 : 6)}" y="${s.dy + 2}" text-anchor="${e ? 'end' : 'start'}">${s.tag || s.n}<tspan x="${s.dx + (e ? -6 : 6)}" dy="17" style="font-weight:400;opacity:.8">${s.act}</tspan></text>`;
-    p.onclick = () => choose(s, true); p.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); choose(s, true); } };
+    p.onclick = () => choose(s); p.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); choose(s); } };
     $('#pts', svg).append(p); marks[s.id] = p;
-    $('#spots').append(el('button', { type: 'button', textContent: s.n, onclick: () => choose(s, true) }));
+    $('#spots').append(el('button', { type: 'button', textContent: s.n, onclick: () => choose(s) }));
   }
   const pxW = () => svg.clientWidth || 800, pxH = () => svg.clientHeight || 620;
   const fit = (cx, cy, w, h) => { const r = pxW() / pxH(); if (w / h < r) w = h * r; else h = w / r; return [cx - w / 2, cy - h / 2, w, h]; };
-  const goal = () => zoomed ? fit(cur.x, cur.y, 420, 380) : fit(600, 930, 1290, 1080);
-  const apply = b => { box = b; svg.setAttribute('viewBox', b.join(' ')); const k = b[2] / pxW(); for (const s of SPOTS) marks[s.id].setAttribute('transform', `translate(${s.x} ${s.y}) scale(${k})`); };
-  function fly() { const a = box, b = goal(), t0 = performance.now(); cancelAnimationFrame(raf); if (!a || calm) return apply(b); const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / 700)), e = 1 - Math.pow(1 - k, 3); apply(a.map((v, i) => v + (b[i] - v) * e)); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
-  const ro = new ResizeObserver(() => { if (svg.clientWidth) { cancelAnimationFrame(raf); apply(goal()); } }); ro.observe(svg);
-  const zo = $('#zoomout'); zo.onclick = () => { zoomed = false; zo.hidden = true; fly(); };
-  function warm() { for (const s of SPOTS) { const n = notes.filter(x => x.spot === s.id).length, r = 74 + Math.min(130, 26 * Math.sqrt(n)); const [a, b] = heat[s.id].children; a.setAttribute('r', r); b.setAttribute('r', n ? Math.min(90, 14 + 13 * Math.sqrt(n)) : 0); heat[s.id].style.opacity = Math.min(1, .62 + n * .06); } }
+  const home = () => fit(600, 930, 1290, 1080);
+  const apply = b => { box = b; svg.setAttribute('viewBox', b.join(' ')); const k = b[2] / pxW(), near = home()[2] / b[2]; svg.classList.toggle('in', near > 1.02); svg.classList.toggle('near', near > 2.2); $('#z-in').disabled = near > 8.9; $('#z-out').disabled = near < 1.02; for (const s of SPOTS) marks[s.id].setAttribute('transform', `translate(${s.x} ${s.y}) scale(${k})`); };
+  // stay between the whole city and street level, and never lose the map off the edge
+  const hold = ([x, y, w, h]) => { const [X, Y, W, H] = home(), k = Math.max(W / 9, Math.min(W, w)) / w; x += w * (1 - k) / 2; y += h * (1 - k) / 2; w *= k; h *= k; return [Math.max(X, Math.min(X + W - w, x)), Math.max(Y, Math.min(Y + H - h, y)), w, h]; };
+  function fly(to) { const a = box, b = hold(to), t0 = performance.now(); cancelAnimationFrame(raf); if (!a || calm) return apply(b); const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / 380)), e = 1 - Math.pow(1 - k, 3); apply(a.map((v, i) => v + (b[i] - v) * e)); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+  const near = (k, px = pxW() / 2, py = pxH() / 2, b = box) => { const [x, y, w, h] = b, u = px / pxW(), v = py / pxH(), n = Math.max(home()[2] / 9, Math.min(home()[2], w / k)), q = n / w; return [x + w * u * (1 - q), y + h * v * (1 - q), n, h * q]; }; // zoom by k around a point on screen
+  let was = 0; const ro = new ResizeObserver(() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; cancelAnimationFrame(raf); const [X, , W] = home(); if (!box || !was) apply(home()); else { const cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2, n = W / was; apply(hold([cx - W / n / 2, cy - W / n * h / w / 2, W / n, W / n * h / w])); } was = W / box[2]; }); ro.observe(svg);
+  const settle = () => { was = home()[2] / box[2]; }, step = k => { fly(near(k)); was = Math.max(1, Math.min(9, home()[2] / box[2] * k)); };
+  $('#z-in').onclick = () => step(1.8); $('#z-out').onclick = () => step(1 / 1.8);
+  // fingers: pinch to zoom, drag to move once zoomed in, double tap to zoom. Mouse: drag, and pinch on a trackpad
+  const down = new Map(); let grab = null, moved = false, tap = 0;
+  const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, start = () => { const f = [...down.values()]; grab = f.length ? { b: box, f: f.map(p => [...p]) } : null; };
+  svg.addEventListener('pointerdown', e => { if (e.button) return; cancelAnimationFrame(raf); if (!down.size) moved = false; down.set(e.pointerId, at(e)); start(); });
+  addEventListener('pointermove', e => {
+    if (!down.has(e.pointerId) || !grab) return; down.set(e.pointerId, at(e)); const f = [...down.values()], o = grab.f, mid = a => a.length > 1 ? [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2] : a[0], span = a => Math.max(20, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])), [ax, ay] = mid(o), [bx, by] = mid(f);
+    if (!moved && f.length < 2 && Math.hypot(bx - ax, by - ay) < 6) return; moved = true; const b = f.length > 1 ? near(span(f) / span(o), ax, ay, grab.b) : grab.b, k = b[2] / pxW(); apply(hold([b[0] - (bx - ax) * k, b[1] - (by - ay) * k, b[2], b[3]])); settle();
+  });
+  const lift = e => { if (!down.delete(e.pointerId)) return; start(); if (e.type === 'pointerup' && !moved && !down.size && !e.target.closest?.('.pt')) { if (e.timeStamp - tap < 320) { const [x, y] = at(e); fly(near(2, x, y)); was = Math.min(9, home()[2] / box[2] * 2); tap = 0; } else tap = e.timeStamp; } };
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+  svg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true); // the end of a drag is not a choice
+  svg.addEventListener('touchmove', e => { if (e.cancelable && (e.touches.length > 1 || svg.classList.contains('in'))) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); cancelAnimationFrame(raf); apply(hold(near(Math.exp(-e.deltaY * .012), ...at(e)))); settle(); }, { passive: false });
+  let g0 = null; svg.addEventListener('gesturestart', e => { e.preventDefault(); g0 = down.size ? null : box; }); svg.addEventListener('gesturechange', e => { e.preventDefault(); if (g0) { apply(hold(near(e.scale, ...at(e), g0))); settle(); } }); // Safari on a Mac
 
   // under the map: the place, and its history one fact at a time
   const ext = ([t, href]) => el('a', { href, target: '_blank', rel: 'noopener', textContent: t }), arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -395,32 +413,31 @@ if ($('#city')) {
   $('#f-back').onclick = () => turn(-1); $('#f-next').onclick = () => turn(1);
   $(".history").onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); turn(d); } };
 
-  // the wall: a blank note to write on, my own note about the place, then everyone's, newest first
+  function choose(s) {
+    cur = s; fact = 0; if (box && home()[2] / box[2] > 1.02) fly([s.x - box[2] / 2, s.y - box[3] / 2, box[2], box[3]]); // zoomed in: bring the place to the middle, keep the zoom
+    for (const x of SPOTS) marks[x.id].classList.toggle('sel', x === s); $$('#spots button').forEach((b, i) => b.setAttribute('aria-pressed', SPOTS[i] === s)); $('#pl-n').textContent = s.n; $('#pl-a').textContent = s.act;
+    $('#pl-w').replaceChildren(MORE[s.id].at + '. ', ext(MORE[s.id].site), ' · ', ext(['Directions', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.n + ', ' + MORE[s.id].at.replace(/^Surf.*Streets/, 'Rockaway Beach') + ', New York')])); turn(0);
+  }
+
+  // the wall: one for the whole page, whichever place is chosen. A blank note to write on, then everyone's, newest first
   const ago = at => { const m = Math.round((Date.now() - at) / 60000); return !(m >= 1) ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
-  const SHOWN = 12, tone = n => [...String(n.id || n.text)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  $('#wall').innerHTML = `<h2>Leave a note</h2><p class="state" id="note-state" aria-live="polite"></p><div class="pins"><form class="pin write" id="note-form"><label for="note-text" id="note-label"></label><textarea id="note-text" rows="5" maxlength="240" required></textarea><input id="note-name" maxlength="40" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input class="trap" id="note-web" tabindex="-1" autocomplete="off" aria-hidden="true"><button id="note-send">Stick it up</button></form><article class="pin mine" id="mine"></article><div class="rest" id="rest"></div></div><button type="button" class="go" id="note-more" hidden>Show every note</button>`;
-  const text = $('#note-text'), name = $('#note-name'), send = $('#note-send'), state = $('#note-state'), store = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
-  text.oninput = () => store.set('draft.' + cur.id, text.value); name.oninput = () => store.set('draft.name', name.value); name.value = store.get('draft.name');
-  function list() {
-    const own = notes.filter(n => n.spot === cur.id), rest = notes.filter(n => n.spot !== cur.id), L = [...own, ...rest], show = all ? L : L.slice(0, SHOWN);
-    $('#mine').replaceChildren(el('p', { textContent: cur.about }), el('small', { textContent: 'Genevieve' }));
-    $('#rest').replaceChildren(...show.map(n => { const s = SPOTS.find(x => x.id === n.spot), h = tone(n), d = el('article', { className: `pin c${h % 4}` }, el('p', { textContent: n.text }), el('small', { textContent: `${n.name || 'Anonymous'}, ${ago(n.at)}` })); d.style.setProperty('--tilt', ((h >> 3) % 7 - 3) * .55 + 'deg'); if (s) d.append(el('button', { type: 'button', textContent: s.tag || s.n, onclick: () => choose(s, true) })); if (n.waiting) d.append(el('small', { textContent: 'Only you can see this until it is approved.' })); return d; }));
-    $('#note-more').hidden = all || L.length <= SHOWN;
-  }
-  $('#note-more').onclick = () => { all = true; list(); };
+  const tone = n => [...String(n.id || n.text)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  $('#wall').innerHTML = `<h2 id="wall-h">Leave a note</h2><p class="state" id="note-state" aria-live="polite"></p><div class="pins" id="pins" role="region" aria-labelledby="wall-h" tabindex="0"><form class="pin write" id="note-form"><textarea id="note-text" rows="4" maxlength="240" required aria-label="Your note" placeholder="What's a hobby you could talk about for hours?"></textarea><input id="note-name" maxlength="40" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input class="trap" id="note-web" tabindex="-1" autocomplete="off" aria-hidden="true"><button id="note-send">Stick it up</button></form></div>`;
+  const text = $('#note-text'), name = $('#note-name'), send = $('#note-send'), state = $('#note-state'), pins = $('#pins'), store = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
+  text.value = store.get('draft.note'); name.value = store.get('draft.name'); text.oninput = () => store.set('draft.note', text.value); name.oninput = () => store.set('draft.name', name.value);
+  const list = () => pins.replaceChildren($('#note-form'), ...notes.map(n => { const h = tone(n), d = el('article', { className: 'pin' }, el('p', { textContent: n.text }), el('small', { textContent: `${n.name || 'Anonymous'}, ${ago(n.at)}` })); d.style.setProperty('--tilt', ((h >> 3) % 7 - 3) * .5 + 'deg'); if (n.waiting) d.append(el('small', { textContent: 'Only you can see this until it is approved.' })); return d; }));
   function form() {
-    $('#note-label').textContent = cur.tag || cur.n; text.placeholder = cur.ask; send.disabled = mode === 'wait' || mode === 'down'; state.className = 'state';
-    state.textContent = { local: "For now, your note is saved only in this browser.", shared: 'Anyone who can open this page can read your note.', public: 'Public. Anyone who visits can read it.', down: "The notes didn't load. Refresh to try again." }[mode] || 'Connecting.';
+    send.disabled = mode === 'wait' || mode === 'down'; state.className = 'state';
+    state.textContent = { local: 'For now, your note is saved only in this browser.', shared: 'Anyone who can open this page can read your note.', public: 'Public. Anyone who visits can read it.', down: "The notes didn't load. Refresh to try again." }[mode] || 'Connecting.';
   }
-  function choose(s, zoom) { cur = s; fact = 0; if (zoom) { zoomed = true; zo.hidden = false; fly(); } for (const x of SPOTS) marks[x.id].classList.toggle('sel', x === s); $$('#spots button').forEach((b, i) => b.setAttribute('aria-pressed', SPOTS[i] === s)); $('#pl-n').textContent = s.n; $('#pl-a').textContent = s.act; $('#pl-w').replaceChildren(MORE[s.id].at + '. ', ext(MORE[s.id].site), ' · ', ext(['Directions', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.n + ', ' + MORE[s.id].at.replace(/^Surf.*Streets/, 'Rockaway Beach') + ', New York')])); text.value = store.get('draft.' + s.id); turn(0); list(); form(); }
   $('#note-form').onsubmit = async e => {
-    e.preventDefault(); const t = text.value.trim(); if (!t || send.disabled || $('#note-web').value) return; const spot = cur; send.disabled = true;
-    try { await Notes.add({ spot: spot.id, text: t, name: name.value.trim(), at: Date.now() }); store.set('draft.' + spot.id, ''); if (cur === spot) text.value = ''; form(); $('#rest .pin')?.classList.add('new'); }
+    e.preventDefault(); const t = text.value.trim(); if (!t || send.disabled || $('#note-web').value) return; send.disabled = true;
+    try { await Notes.add({ text: t, name: name.value.trim(), at: Date.now() }); store.set('draft.note', ''); text.value = ''; form(); pins.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); $('article', pins)?.classList.add('new'); }
     catch (err) { form(); state.className = 'state bad'; state.textContent = err.message === 'link' ? 'Notes can\'t include links. Yours is still here to edit.' : "That didn't stick. Your note is still here, so try again in a minute."; }
     send.disabled = mode === 'wait' || mode === 'down';
   };
-  Notes.on((l, m) => { const changed = m !== mode; notes = l; mode = m; warm(); list(); if (changed) form(); });
-  choose(cur, false); warm(); Notes.boot();
+  Notes.on((l, m) => { const changed = m !== mode; notes = l; mode = m; list(); if (changed) form(); });
+  choose(cur); Notes.boot();
 }
 
 /* ---------- about ---------- */
