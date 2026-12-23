@@ -149,7 +149,7 @@ if (!calm) setInterval(() => { if (!document.hidden && !quiet) for (const o of l
 let scene = null;
 if ($('#grid')) {
   const home = $('#v-work');
-  PROJECTS.forEach(p => { const s = stage(p.scene), a = el('a', { className: 'tile', href: to(p.id) }, el('span', { className: 'name' }, el('span', { className: 'yr', textContent: p.status.replace(/\D+/, '') }), el('b', { textContent: short(p) }), el('span', { className: 'line', textContent: p.line }), el('span', { className: 'does', textContent: p.does })), el('span', { className: 'wide is-' + p.scene }, s)); $('#grid').append(a); });
+  PROJECTS.forEach(p => { const s = stage(p.scene), title = el('b', { textContent: short(p) }); if (p.locked) title.append(nda('NDA, preview only')); const go = to(p.id), a = el('a', { className: 'tile', href: go }, el('span', { className: 'name' }, el('span', { className: 'yr', textContent: p.status.replace(/\D+/, '') }), title, el('span', { className: 'line', textContent: p.line }), el('span', { className: 'does', textContent: p.does })), el('span', { className: 'wide is-' + p.scene }, s)); $('#grid').append(a); });
   const track = $('#cat'), poke = $('#poke'), cat = ASCII.leopard(track, (x, y) => { poke.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; }); let clock = .2, last = 0, raf = 0;
   const step = t => { raf = 0; if (home.hidden || quiet || !track.near) return; const dt = Math.min(.05, (t - last) / 1000); clock += dt * cat.pace(dt); last = t; cat.draw(clock); raf = requestAnimationFrame(step); };
   const wake = () => { if (!calm && !quiet && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
@@ -165,6 +165,8 @@ $('#hold').onclick = e => { quiet = !quiet; document.body.classList.toggle('stil
 
 /* ---------- case studies: blocks of content, and the password gate for NDA work ---------- */
 const opened = {};
+// says up front that a project is under NDA, so nobody clicks expecting the whole study
+function nda(t) { const n = el('span', { className: 'nda' }); n.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; n.append(t); return n; }
 // jumping to a step needs the whole file in hand, because not every host can serve a video from the middle
 const files = {};
 const whole = (v, src) => { if (src.startsWith('data:') || location.protocol === 'file:') { v.src = src; return; } (files[src] ||= fetch(src).then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); })).catch(() => src)).then(u => { v.src = u; if (v.wanted && !v.held && !calm) v.play().catch(() => {}); }); };
@@ -468,7 +470,7 @@ $('.rail').addEventListener('click', e => { if (narrow.matches && e.target.close
 document.addEventListener('pointerdown', e => { if (narrow.matches && !e.target.closest('.rail')) fold(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && narrow.matches && $('.rail').classList.contains('unfolded')) { fold(false); $('#fold').focus(); } });
 narrow.addEventListener('change', () => fold(false));
-$('#index').append(...PROJECTS.map(p => { const a = el('a', { href: to(p.id) }, short(p), el('span', { textContent: p.status.slice(-4) })); a.dataset.v = p.id; return el('li', {}, a); }));
+$('#index').append(...PROJECTS.map(p => { const a = el('a', { href: to(p.id) }, el('span', { className: 'who', textContent: short(p) }), p.locked ? nda('NDA') : '', el('span', { textContent: p.status.slice(-4) })); a.dataset.v = p.id; return el('li', {}, a); }));
 const prog = () => { const m = document.documentElement; document.body.style.setProperty('--p', Math.min(1, scrollY / Math.max(1, m.scrollHeight - innerHeight))); document.body.classList.toggle('scrolled', scrollY > 6); document.body.classList.toggle('end', scrollY > 6 && m.scrollHeight - innerHeight - scrollY < 170); }; addEventListener('scroll', prog, { passive: true }); prog();
 
 if ($('#dots')) { // the name as a grid of dots that part around the cursor

@@ -309,3 +309,8 @@ footer { margin: 130px 28px 26px; display: grid; grid-template-columns: 1fr auto
 
 .piece .poster { position: relative; display: block; } .piece .poster :is(img, video) { display: block; margin-bottom: 0; } .piece .poster { margin-bottom: 10px; } .piece .poster i { position: absolute; right: 14px; bottom: 14px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #0c1530; box-shadow: 0 6px 20px #0006; transition: transform .2s; } .piece:hover .poster i { transform: scale(1.08); } .piece .poster svg { margin-left: 3px; }
 @media (max-width: 620px) { .piece .poster i { width: 44px; height: 44px; } .piece .poster svg { width: 20px; height: 20px; } }
+
+/* NDA projects say so before the click */
+.nda { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .nda svg { flex: none; } #grid .name b .nda { display: flex; width: max-content; margin-top: 8px; padding: 3px 11px 3px 8px; border: 1px solid #0c153066; border-radius: 10px; font-size: 14px; line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--ink); }
+#index a .who { flex: 1; color: inherit; } #index a .nda { font-size: 12.5px; gap: 3px; } #index a .nda svg { width: 12px; height: 12px; } @media (max-width: 900px) { #index a .nda { font-size: 14px; } }
+#index a { align-items: baseline; } #index a .nda { align-items: baseline; } #index a .nda svg { align-self: center; }
