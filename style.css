@@ -306,3 +306,6 @@ footer { margin: 130px 28px 26px; display: grid; grid-template-columns: 1fr auto
 /* a narrow map drops its labels and shows the list of places instead */
 .city.tight .pt text, .city.tight .pt .lead { display: none; } .city.tight .near .pt text, .city.tight .near .pt .lead { display: block; } .city.tight #spots { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 14px 0 24px; } .city.tight #spots button { min-height: 44px; padding: 0; background: none; border: 0; color: var(--soft); } .city.tight #spots button[aria-pressed=true] { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 6px; }
 @media (min-width: 1241px) and (max-width: 1420px) { .city { grid-template-columns: minmax(0, 1fr) minmax(0, 350px); gap: 0 32px; } }
+
+.piece .poster { position: relative; display: block; } .piece .poster img { display: block; } .piece .poster i { position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #0c1530; box-shadow: 0 6px 20px #0006; transition: transform .2s; } .piece:hover .poster i { transform: scale(1.08); } .piece .poster svg { margin-left: 3px; }
+@media (max-width: 620px) { .piece .poster i { width: 44px; height: 44px; } .piece .poster svg { width: 20px; height: 20px; } }
