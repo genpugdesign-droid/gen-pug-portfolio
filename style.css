@@ -302,3 +302,7 @@ footer { margin: 130px 28px 26px; display: grid; grid-template-columns: 1fr auto
 @media (max-width: 900px) { .pins { height: min(560px, 72vh); } } @media (max-width: 620px) { #city.near .pt text, #city.near .pt .lead { display: block; } } @media (max-width: 480px) { .pins { grid-template-columns: 1fr 1fr; gap: 14px; } .write { min-height: 200px; } }
 
 .hero.cover { aspect-ratio: 3 / 2; max-height: calc(100svh - 190px); overflow: hidden; border-radius: 10px; } .hero.cover img { width: 100%; height: 100%; object-fit: cover; display: block; } .case .art { margin: 28px 0; }
+
+/* a narrow map drops its labels and shows the list of places instead */
+.city.tight .pt text, .city.tight .pt .lead { display: none; } .city.tight .near .pt text, .city.tight .near .pt .lead { display: block; } .city.tight #spots { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 14px 0 24px; } .city.tight #spots button { min-height: 44px; padding: 0; background: none; border: 0; color: var(--soft); } .city.tight #spots button[aria-pressed=true] { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 6px; }
+@media (min-width: 1241px) and (max-width: 1420px) { .city { grid-template-columns: minmax(0, 1fr) minmax(0, 350px); gap: 0 32px; } }

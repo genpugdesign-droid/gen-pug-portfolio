@@ -334,7 +334,7 @@ if ($('#city')) {
     { id: 'laguardia', x: 549, y: 580, n: 'LaGuardia CC', act: 'Anatomy and Physiology', dx: 54, dy: 22 },
     { id: 'kano', x: 330, y: 568, n: 'Kano Martial Arts', act: 'Judo and BJJ', dx: -46, dy: 78, a: 'end' },
     { id: 'usta', x: 891, y: 551, n: 'Billie Jean King Tennis Center', tag: 'Billie Jean King', act: 'Tennis', dx: 46, dy: -50 },
-    { id: 'krystek', x: 911, y: 929, n: 'Krystek', act: 'Judo and BJJ', dx: 50, dy: -44 },
+    { id: 'krystek', x: 911, y: 929, n: 'Krystek', act: 'Judo and BJJ', dx: 50, dy: -16 },
   ];
   // where each place is, its own site, and its history, one fact at a time: [title, what to know, [[link name, url], …]]
   const MORE = {
@@ -378,8 +378,9 @@ if ($('#city')) {
   }
   const pxW = () => svg.clientWidth || 800, pxH = () => svg.clientHeight || 620;
   const fit = (cx, cy, w, h) => { const r = pxW() / pxH(); if (w / h < r) w = h * r; else h = w / r; return [cx - w / 2, cy - h / 2, w, h]; };
-  const home = () => fit(600, 930, 1290, 1080);
-  const apply = b => { box = b; svg.setAttribute('viewBox', b.join(' ')); const k = b[2] / pxW(), near = home()[2] / b[2]; svg.classList.toggle('in', near > 1.02); svg.classList.toggle('near', near > 2.2); $('#z-in').disabled = near > 8.9; $('#z-out').disabled = near < 1.02; for (const s of SPOTS) marks[s.id].setAttribute('transform', `translate(${s.x} ${s.y}) scale(${k})`); };
+  // the whole city, with room in pixels above the top stops and below the last one for their labels
+  const tight = () => pxW() < 520, home = () => { const w = pxW(), h = pxH(), k = Math.max(tight() ? 1290 / w : Math.max(1290 / w, 760 / (w - 330)), 880 / (h - 120)), H = h * k; return fit(tight() ? 600 : 636, 531 - 84 * k + H / 2, w * k, H); };
+  const apply = b => { box = b; svg.setAttribute('viewBox', b.join(' ')); const k = b[2] / pxW(), near = home()[2] / b[2]; svg.classList.toggle('in', near > 1.02); svg.closest('.city').classList.toggle('tight', tight()); svg.classList.toggle('near', near > 2.2); $('#z-in').disabled = near > 8.9; $('#z-out').disabled = near < 1.02; for (const s of SPOTS) marks[s.id].setAttribute('transform', `translate(${s.x} ${s.y}) scale(${k})`); };
   // stay between the whole city and street level, and never lose the map off the edge
   const hold = ([x, y, w, h]) => { const [X, Y, W, H] = home(), k = Math.max(W / 9, Math.min(W, w)) / w; x += w * (1 - k) / 2; y += h * (1 - k) / 2; w *= k; h *= k; return [Math.max(X, Math.min(X + W - w, x)), Math.max(Y, Math.min(Y + H - h, y)), w, h]; };
   function fly(to) { const a = box, b = hold(to), t0 = performance.now(); cancelAnimationFrame(raf); if (!a || calm) return apply(b); const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / 380)), e = 1 - Math.pow(1 - k, 3); apply(a.map((v, i) => v + (b[i] - v) * e)); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
