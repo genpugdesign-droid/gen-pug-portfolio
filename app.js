@@ -298,24 +298,28 @@ if ($('#bits')) {
   bs.forEach((b, i) => b.setAttribute('aria-pressed', !i)); $('#chips').append(...bs);
 }
 
-/* ---------- notes: shared when the page is connected, this browser only otherwise ---------- */
+/* ---------- notes: public through the notes sheet (NOTES_URL), shared inside a connected preview, this browser only otherwise ---------- */
+const NOTES_URL = ''; // the web app address of tools/notes-receiver.gs. Empty: notes stay in the visitor's own browser, and the page says so
 const Notes = (() => {
-  const KEY = 'genpug.notes', subs = []; let list = [], db = null, mode = 'wait', off = null;
-  const tell = () => subs.forEach(f => f(list, mode));
-  const local = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-  const goLocal = () => { if (mode !== 'shared') { mode = 'local'; list = local(); tell(); } };
+  const KEY = 'genpug.notes', subs = []; let list = [], db = null, mode = 'wait';
+  const tell = () => subs.forEach(f => f(list, mode)), tidy = l => l.filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const local = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, keep = l => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(-40))); } catch {} };
+  const goLocal = () => { if (mode !== 'shared') { mode = 'local'; list = tidy(local()); tell(); } };
+  const pull = async () => { const r = await (await fetch(NOTES_URL)).json(), had = new Set(r.notes.map(n => n.id)), mine = local().filter(n => n.sent && !had.has(n.id)); mode = 'public'; list = tidy([...r.notes, ...mine.map(n => ({ ...n, waiting: true }))]); tell(); };
   const boot = async () => {
+    if (NOTES_URL && !window.claude?.use) { try { await pull(); } catch { mode = 'down'; list = []; tell(); } return; }
     if (!window.claude?.use) return goLocal();
     const timer = setTimeout(goLocal, 10000);
     try {
       db = await claude.use('db'); if (!db) { clearTimeout(timer); return goLocal(); }
-      off = db.collection('notes').onSnapshot(s => { clearTimeout(timer); mode = 'shared'; list = s.docs.map(d => ({ ...d.data(), id: d.id })).filter(n => typeof n.text === 'string').sort((a, b) => (a.at || 0) - (b.at || 0)); tell(); }, () => { clearTimeout(timer); mode = 'x'; goLocal(); });
+      db.collection('notes').onSnapshot(s => { clearTimeout(timer); mode = 'shared'; list = tidy(s.docs.map(d => ({ ...d.data(), id: d.id }))); tell(); }, () => { clearTimeout(timer); mode = 'x'; goLocal(); });
     } catch { clearTimeout(timer); goLocal(); }
   };
   const add = async n => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     if (mode === 'shared') return db.doc('notes/' + id).set(n);
-    const next = [...local(), { ...n, id }]; localStorage.setItem(KEY, JSON.stringify(next)); list = next; tell();
+    if (mode === 'public') { const r = await (await fetch(NOTES_URL, { method: 'POST', body: JSON.stringify({ ...n, id }) })).json(); if (!r.ok) throw Error(r.why || ''); keep([...local(), { ...n, id, sent: true }]); list = tidy([{ ...n, id, waiting: !r.shown }, ...list]); return tell(); }
+    const next = [...local(), { ...n, id }]; keep(next); list = tidy(next); tell();
   };
   return { on: f => { subs.push(f); f(list, mode); }, add, boot };
 })();
@@ -331,7 +335,7 @@ if ($('#city')) {
     { id: 'usta', x: 891, y: 551, n: 'Billie Jean King Tennis Center', tag: 'Billie Jean King', act: 'Tennis', about: 'I was a ball person here. You crouch at the net, you read the point, you sprint, and nobody notices you if you did it right. Tennis is also one of the few sports where women and men are paid close to equally, and the woman this place is named after is a big part of why.', ask: 'Best match you ever saw, ball person stories', dx: 46, dy: -50 },
     { id: 'krystek', x: 911, y: 929, n: 'Krystek', act: 'Judo and BJJ', about: 'This is where I go to get squashed by people I really like. Somehow I always leave in a better mood than I came in.', ask: 'Rolling stories, shout-outs to training partners', dx: 50, dy: -44 },
   ];
-  // where each place is, its own site, and a few topics to start the thread with: [title, what to know, [[link name, url], …]]
+  // where each place is, its own site, and its history, one fact at a time: [title, what to know, [[link name, url], …]]
   const MORE = {
     rockaway: { at: 'Surf beaches at Beach 66 to 70, 87 to 92 and 110 to 111 Streets, Queens', site: ['NYC Parks', 'https://www.nycgovparks.org/facilities/beaches/4'], topics: [
       ['Surfing is Hawaiian, and very old', 'It was he\'e nalu, wave sliding, long before anyone sold a surfboard. The oldest known board dates to the 1600s and belonged to a princess.', [['History.com on early Hawaiian surfers', 'https://www.history.com/articles/women-surfers-1600s-hawaii-princess-gidget']]],
@@ -358,7 +362,7 @@ if ($('#city')) {
       ['How judo turned into jiu jitsu', 'Mitsuyo Maeda left Japan, took on challengers across the world and settled in Brazil. The Gracie family built their art from what he brought. Historians still argue about who taught whom.', [['Maeda at Japan\'s National Diet Library', 'https://www.ndl.go.jp/brasil/e/column/kodekoma.html'], ['The Gracie Barra version', 'https://graciebarra.com/news/the-origins-of-jiu-jitsu-the-history-behind-the-art/']]],
       ['Curious about your first class?', 'Wear something you can move in, tap early, and ask questions. Everyone was new once.', [['Classes at Krystek', 'https://www.krystekjudo.com/']]]] },
   };
-  const svg = $('#city'), NS = 'http://www.w3.org/2000/svg', heat = {}, marks = {}; let cur = SPOTS[4], notes = [], mode = 'wait', replyTo = null, zoomed = false, box = null, raf = 0;
+  const svg = $('#city'), NS = 'http://www.w3.org/2000/svg', heat = {}, marks = {}; let cur = SPOTS[4], notes = [], mode = 'wait', fact = 0, all = false, zoomed = false, box = null, raf = 0;
   const trip = a => a.map((s, i) => { if (!i) return `M${s.x} ${s.y}`; const p = a[i - 1], dx = s.x - p.x, dy = s.y - p.y; return `Q${(p.x + s.x) / 2 + dy * .16} ${(p.y + s.y) / 2 - dx * .16} ${s.x} ${s.y}`; }).join(''); // one dotted line through every stop
   svg.innerHTML = `<defs>${['h1', 'h2'].map((h, i) => `<radialGradient id="${h}"><stop offset="0" stop-color="${i ? '#ff2e7e' : '#1f6bff'}" stop-opacity=".95"/><stop offset=".3" stop-color="${i ? '#ff6fa6' : '#3f86ff'}" stop-opacity=".55"/><stop offset=".62" stop-color="${i ? '#ff9ac1' : '#7fb0ff'}" stop-opacity=".26"/><stop offset="1" stop-color="#2a7bff" stop-opacity="0"/></radialGradient>`).join('')}</defs>
     ${Object.values(CITY.land).map(d => `<path class="land" d="${d}"/>`).join('')}<path class="sub" d="${CITY.sub}"/><path class="train" d="${CITY.sub}"/><path class="way" d="${trip(['chelsea', 'kano', 'bryant', 'laguardia', 'usta', 'krystek', 'rockaway'].map(i => SPOTS.find(s => s.id === i)))}"/><g id="heat"></g><g id="pts"></g>`;
@@ -380,30 +384,40 @@ if ($('#city')) {
   const zo = $('#zoomout'); zo.onclick = () => { zoomed = false; zo.hidden = true; fly(); };
   function warm() { for (const s of SPOTS) { const n = notes.filter(x => x.spot === s.id).length, r = 74 + Math.min(130, 26 * Math.sqrt(n)); const [a, b] = heat[s.id].children; a.setAttribute('r', r); b.setAttribute('r', n ? Math.min(90, 14 + 13 * Math.sqrt(n)) : 0); heat[s.id].style.opacity = Math.min(1, .62 + n * .06); } }
 
-  const th = $('#thread'), ago = at => { const m = Math.round((Date.now() - at) / 60000); return !(m >= 1) ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
-  th.innerHTML = `<header><h2 id="th-n"></h2><p class="act" id="th-a"></p><p id="th-p"></p><p class="where" id="th-w"></p></header><div class="notes" id="th-list"></div>
-    <form id="note-form"><label><span id="note-label"></span><textarea id="note-text" rows="3" maxlength="400" required></textarea></label><label>Your name (optional)<input id="note-name" maxlength="40" autocomplete="name"></label>
-    <button class="solid" id="note-send">Leave a note</button><p class="state" id="note-state" aria-live="polite"></p></form>`;
+  // under the map: the place, and its history one fact at a time
+  const ext = ([t, href]) => el('a', { href, target: '_blank', rel: 'noopener', textContent: t }), arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  $('#place').innerHTML = `<header><h2 id="pl-n"></h2><p class="act" id="pl-a"></p><p class="where" id="pl-w"></p></header>
+    <div class="history" role="group" aria-label="History"><div id="fact" aria-live="polite"></div><div class="turn"><button type="button" id="f-back" aria-label="Previous fact">${arrow('M19 12H5M11 6l-6 6 6 6')}</button><span id="f-n"></span><button type="button" id="f-next" aria-label="Next fact">${arrow('M5 12h14M13 6l6 6-6 6')}</button></div></div>`;
+  function turn(by) {
+    const F = MORE[cur.id].topics; fact = (fact + by + F.length) % F.length; const [t, d, links] = F[fact], b = el('div', { className: 'fact' + (by < 0 ? ' back' : '') }, el('h3', { textContent: t }), el('p', { textContent: d }), el('p', { className: 'links' }, ...links.map(ext)));
+    $('#fact').replaceChildren(b); $('#f-n').textContent = `${fact + 1} of ${F.length}`;
+  }
+  $('#f-back').onclick = () => turn(-1); $('#f-next').onclick = () => turn(1);
+  $(".history").onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); turn(d); } };
+
+  // the wall: a blank note to write on, my own note about the place, then everyone's, newest first
+  const ago = at => { const m = Math.round((Date.now() - at) / 60000); return !(m >= 1) ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const SHOWN = 12, tone = n => [...String(n.id || n.text)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  $('#wall').innerHTML = `<h2>Leave a note</h2><p class="state" id="note-state" aria-live="polite"></p><div class="pins"><form class="pin write" id="note-form"><label for="note-text" id="note-label"></label><textarea id="note-text" rows="5" maxlength="240" required></textarea><input id="note-name" maxlength="40" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input class="trap" id="note-web" tabindex="-1" autocomplete="off" aria-hidden="true"><button id="note-send">Stick it up</button></form><article class="pin mine" id="mine"></article><div class="rest" id="rest"></div></div><button type="button" class="go" id="note-more" hidden>Show every note</button>`;
   const text = $('#note-text'), name = $('#note-name'), send = $('#note-send'), state = $('#note-state'), store = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
   text.oninput = () => store.set('draft.' + cur.id, text.value); name.oninput = () => store.set('draft.name', name.value); name.value = store.get('draft.name');
-  const line = n => { const d = el('div', {}, el('p', { textContent: n.text }), el('small', { textContent: `${n.name || 'Anonymous'}, ${ago(n.at)}` })); return d; };
-  const ext = ([t, href]) => el('a', { href, target: '_blank', rel: 'noopener', textContent: t });
-  const thread = (d, n, here, verb) => { for (const r of here.filter(x => x.parent === n.id)) { const q = line(r); q.className = 'reply'; d.append(q); } d.append(el('button', { type: 'button', textContent: verb, onclick: () => { replyTo = n; form(); text.focus(); } })); return d; };
   function list() {
-    const L = $('#th-list'), here = notes.filter(n => n.spot === cur.id), top = here.filter(n => !n.parent);
-    const start = MORE[cur.id].topics.map(([t, d, links], i) => { const id = `start-${cur.id}-${i}`, n = el('div', { className: 'note topic' }, el('b', { textContent: t }), el('p', { textContent: d }), el('p', { className: 'links' }, ...links.map(ext))); return thread(n, { id, name: t }, here, 'Add to this'); });
-    L.replaceChildren(...start, ...(top.length ? top.map(n => { const d = line(n); d.className = 'note'; return thread(d, n, here, 'Reply'); }) : mode === 'wait' ? [el('p', { className: 'state', textContent: 'Loading notes.' })] : []));
+    const own = notes.filter(n => n.spot === cur.id), rest = notes.filter(n => n.spot !== cur.id), L = [...own, ...rest], show = all ? L : L.slice(0, SHOWN);
+    $('#mine').replaceChildren(el('p', { textContent: cur.about }), el('small', { textContent: 'Genevieve' }));
+    $('#rest').replaceChildren(...show.map(n => { const s = SPOTS.find(x => x.id === n.spot), h = tone(n), d = el('article', { className: `pin c${h % 4}` }, el('p', { textContent: n.text }), el('small', { textContent: `${n.name || 'Anonymous'}, ${ago(n.at)}` })); d.style.setProperty('--tilt', ((h >> 3) % 7 - 3) * .55 + 'deg'); if (s) d.append(el('button', { type: 'button', textContent: s.tag || s.n, onclick: () => choose(s, true) })); if (n.waiting) d.append(el('small', { textContent: 'Only you can see this until it is approved.' })); return d; }));
+    $('#note-more').hidden = all || L.length <= SHOWN;
   }
+  $('#note-more').onclick = () => { all = true; list(); };
   function form() {
-    $('#note-label').textContent = replyTo ? /^start-/.test(replyTo.id) ? `Your note on “${replyTo.name}”` : `Replying to ${replyTo.name || 'Anonymous'}` : 'Your note'; text.placeholder = replyTo ? '' : cur.ask; send.textContent = replyTo ? 'Send reply' : 'Leave a note'; send.disabled = mode === 'wait';
-    state.className = 'state'; state.textContent = mode === 'local' ? "Notes aren't connected here yet, so this one is saved only in your browser." : mode === 'shared' ? 'Everyone who can open this page can read your note.' : 'Connecting.';
+    $('#note-label').textContent = cur.tag || cur.n; text.placeholder = cur.ask; send.disabled = mode === 'wait' || mode === 'down'; state.className = 'state';
+    state.textContent = { local: "For now, your note is saved only in this browser.", shared: 'Anyone who can open this page can read your note.', public: 'Public. Anyone who visits can read it.', down: "The notes didn't load. Refresh to try again." }[mode] || 'Connecting.';
   }
-  function choose(s, zoom) { cur = s; replyTo = null; if (zoom) { zoomed = true; zo.hidden = false; fly(); } for (const x of SPOTS) marks[x.id].classList.toggle('sel', x === s); $$('#spots button').forEach((b, i) => b.setAttribute('aria-pressed', SPOTS[i] === s)); $('#th-n').textContent = s.n; $('#th-a').textContent = s.act; $('#th-p').textContent = s.about; $('#th-w').replaceChildren(MORE[s.id].at + '. ', ext(MORE[s.id].site), ' · ', ext(['Directions', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.n + ', ' + MORE[s.id].at.replace(/^Surf.*Streets/, 'Rockaway Beach') + ', New York')])); text.value = store.get('draft.' + s.id); list(); form(); }
+  function choose(s, zoom) { cur = s; fact = 0; if (zoom) { zoomed = true; zo.hidden = false; fly(); } for (const x of SPOTS) marks[x.id].classList.toggle('sel', x === s); $$('#spots button').forEach((b, i) => b.setAttribute('aria-pressed', SPOTS[i] === s)); $('#pl-n').textContent = s.n; $('#pl-a').textContent = s.act; $('#pl-w').replaceChildren(MORE[s.id].at + '. ', ext(MORE[s.id].site), ' · ', ext(['Directions', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.n + ', ' + MORE[s.id].at.replace(/^Surf.*Streets/, 'Rockaway Beach') + ', New York')])); text.value = store.get('draft.' + s.id); turn(0); list(); form(); }
   $('#note-form').onsubmit = async e => {
-    e.preventDefault(); const t = text.value.trim(); if (!t || mode === 'wait') return; const spot = cur; send.disabled = true;
-    try { await Notes.add({ spot: spot.id, parent: replyTo ? replyTo.id : null, text: t, name: name.value.trim(), at: Date.now() }); store.set('draft.' + spot.id, ''); if (cur === spot) { text.value = ''; replyTo = null; form(); } }
-    catch { form(); state.className = 'state bad'; state.textContent = "That didn't save. You may only have permission to view this page. Your note is still in the box."; }
-    send.disabled = false;
+    e.preventDefault(); const t = text.value.trim(); if (!t || send.disabled || $('#note-web').value) return; const spot = cur; send.disabled = true;
+    try { await Notes.add({ spot: spot.id, text: t, name: name.value.trim(), at: Date.now() }); store.set('draft.' + spot.id, ''); if (cur === spot) text.value = ''; form(); $('#rest .pin')?.classList.add('new'); }
+    catch (err) { form(); state.className = 'state bad'; state.textContent = err.message === 'link' ? 'Notes can\'t include links. Yours is still here to edit.' : "That didn't stick. Your note is still here, so try again in a minute."; }
+    send.disabled = mode === 'wait' || mode === 'down';
   };
   Notes.on((l, m) => { const changed = m !== mode; notes = l; mode = m; warm(); list(); if (changed) form(); });
   choose(cur, false); warm(); Notes.boot();
